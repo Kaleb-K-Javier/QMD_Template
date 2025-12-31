@@ -1,0 +1,23 @@
+# Quarto & R output
+/.quarto/
+*_files/
+*_cache/
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# LaTeX intermediates
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Final PDF output (Optional: remove this line if you WANT to version control the PDF)
+*.pdf
+
+# System files
+.DS_Store
+Thumbs.db
