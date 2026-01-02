@@ -1,0 +1,656 @@
+\documentclass[aspectratio=169,]{beamer}
+
+% -------------------------------------------------------------------------
+% 1. REQUIRED PACKAGES (The "Batteries" Quarto usually includes)
+% -------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage[most]{tcolorbox} % REQUIRED for Quarto Callouts
+\usepackage{fontawesome5}    % REQUIRED for Callout Icons
+\usepackage{framed}          % REQUIRED for standard blocks
+
+% Fix for Pandoc's "tightlist"
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% -------------------------------------------------------------------------
+% 2. CUSTOM DESIGN PACKAGES
+% -------------------------------------------------------------------------
+\usepackage{tikz}
+\usepackage{calc}
+\usepackage{xcolor}
+\usepackage{xparse} 
+\usepackage{etoolbox} 
+\usepackage[default]{sourcesanspro} 
+\usetikzlibrary{calc, positioning, shapes.geometric}
+
+% -------------------------------------------------------------------------
+% DEFINE QUARTO CALLOUT COLORS (REQUIRED)
+% -------------------------------------------------------------------------
+% We map these to your "Elegant Dark Mode" aesthetic.
+% Note: Quarto expects these EXACT names.
+
+% 1. Note (Blue)
+\definecolor{quarto-callout-note-color}{HTML}{3498DB}        % Icon/Title Color
+\definecolor{quarto-callout-note-color-frame}{HTML}{2980B9}  % Border Color
+
+% 2. Tip (Green)
+\definecolor{quarto-callout-tip-color}{HTML}{27AE60}
+\definecolor{quarto-callout-tip-color-frame}{HTML}{2ECC71}
+
+% 3. Important (Red/Crimson)
+\definecolor{quarto-callout-important-color}{HTML}{C0392B}
+\definecolor{quarto-callout-important-color-frame}{HTML}{E74C3C}
+
+% 4. Warning (Orange)
+\definecolor{quarto-callout-warning-color}{HTML}{F39C12}
+\definecolor{quarto-callout-warning-color-frame}{HTML}{E67E22}
+
+% 5. Caution (Yellow/Gold)
+\definecolor{quarto-callout-caution-color}{HTML}{F1C40F}
+\definecolor{quarto-callout-caution-color-frame}{HTML}{D4AC0D}
+
+% -------------------------------------------------------------------------
+% NEW: COLOR THEME COMMANDS (Robust Single-Slide Overrides)
+% -------------------------------------------------------------------------
+
+% 1. Light Mode Command
+\newcommand{\LightMode}{
+  % 1. Draw White Background (TikZ Overlay)
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[white] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  % 2. Force Text Colors to Black
+  \setbeamercolor{normal text}{fg=black}
+  \setbeamercolor{frametitle}{fg=black}
+  \setbeamercolor{itemize item}{fg=black}
+  \setbeamercolor{structure}{fg=black}
+  \usebeamercolor[fg]{normal text}
+}
+
+% 2. Black Mode Command
+\newcommand{\BlackMode}{
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[black] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \setbeamercolor{normal text}{fg=white}
+  \setbeamercolor{frametitle}{fg=white}
+  \setbeamercolor{itemize item}{fg=white}
+  \setbeamercolor{structure}{fg=white}
+  \usebeamercolor[fg]{normal text}
+}
+
+% 3. Brand Mode Command
+\newcommand{\BrandMode}{
+  \begin{tikzpicture}[remember picture, overlay]
+    \definecolor{tempBrand}{HTML}{7D181E}
+    \fill[tempBrand] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \setbeamercolor{normal text}{fg=white}
+  \setbeamercolor{frametitle}{fg=white}
+  \setbeamercolor{itemize item}{fg=white}
+  \setbeamercolor{structure}{fg=white}
+  \usebeamercolor[fg]{normal text}
+}
+
+
+
+% 4. UC Berkeley Theme (Modern Matte)
+% A softer, less aggressive dark mode.
+% - Uses a slightly desaturated blue to reduce eye strain.
+% - Uses Gold ONLY for bullets/accents, not text.
+
+% 4. UC Berkeley Theme (Modern Matte) - FIXED SCOPE
+\newcommand{\BerkeleyMode}{
+  % 1. DEFINE COLORS FIRST (Global to the slide)
+  \definecolor{BerkeleyBlue}{HTML}{003262}
+  \definecolor{CaliforniaGold}{HTML}{FDB515}
+  \definecolor{BerkeleyMatte}{HTML}{0D2D52} 
+  \definecolor{SoftWhite}{HTML}{F8F9FA}
+
+  % 2. Draw Background
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[BerkeleyMatte] (current page.south west) rectangle (current page.north east);
+    % Accent Strip
+    \fill[CaliforniaGold] (current page.south west) rectangle ($(current page.north west)+(0.15cm,0)$);
+  \end{tikzpicture}
+  
+  % 3. Set Text Colors (Now CaliforniaGold is visible here)
+  \setbeamercolor{normal text}{fg=SoftWhite}
+  \setbeamercolor{frametitle}{fg=white}
+  \setbeamercolor{itemize item}{fg=CaliforniaGold} 
+  \setbeamercolor{structure}{fg=CaliforniaGold}
+  \setbeamercolor{footline}{fg=white!60!black}
+  
+  \usebeamercolor[fg]{normal text}
+}
+
+% 5. UC Berkeley Theme (Academic Light) - FIXED SCOPE
+\newcommand{\BerkeleyLightMode}{
+  % 1. DEFINE COLORS FIRST
+  \definecolor{BerkeleyBlue}{HTML}{003262}
+  \definecolor{CaliforniaGold}{HTML}{FDB515}
+  
+  % 2. Draw Background
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[white] (current page.south west) rectangle (current page.north east);
+    % Header Bar
+    \fill[BerkeleyBlue] (current page.north west) rectangle ($(current page.north east)+(0,-1.4cm)$);
+    % Gold Line
+    \fill[CaliforniaGold] ($(current page.north west)+(0,-1.4cm)$) rectangle ($(current page.north east)+(0,-1.45cm)$);
+  \end{tikzpicture}
+  
+  % 3. Set Text Colors
+  \setbeamercolor{normal text}{fg=black}
+  \setbeamercolor{frametitle}{fg=white} 
+  \setbeamercolor{itemize item}{fg=BerkeleyBlue}
+  \setbeamercolor{structure}{fg=BerkeleyBlue}
+  \setbeamercolor{footline}{fg=gray}
+  
+  \usebeamercolor[fg]{normal text}
+}
+
+% -------------------------------------------------------------------------
+% NEW: ACADEMIC POWER LAYOUTS
+% -------------------------------------------------------------------------
+
+% 1. Statement Layout (Big Impact Transitions)
+% Usage: ::: {.layout-statement} Content :::
+\newenvironment{layout-statement}{
+  \vspace*{\fill}
+  \centering
+  \Huge \bfseries
+  \setbeamercolor{normal text}{fg=CaliforniaGold} % Use Gold for impact
+  \usebeamercolor[fg]{normal text}
+}{
+  \vspace*{\fill}
+}
+
+% 2. Dense Data Layout (Regression Tables)
+% Usage: ::: {.layout-dense} Table :::
+\newenvironment{layout-dense}{
+  \vspace*{\fill}
+  \tiny                  % Force tiny font
+  \setlength\tabcolsep{2pt} % Tighten table columns
+  \centering
+}{
+  \vspace*{\fill}
+}
+
+% 3. Split Slide Macro (Vertical Centering)
+% Usage: \SplitSlide{Left Content}{Right Content}
+\newcommand{\SplitSlide}[2]{
+  \begin{columns}[c] % 'c' option forces vertical centering
+    \begin{column}{0.48\textwidth}
+      #1
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      #2
+    \end{column}
+  \end{columns}
+}
+
+% -------------------------------------------------------------------------
+% 3. DYNAMIC BACKGROUND & CONTRAST LOGIC
+% -------------------------------------------------------------------------
+  \definecolor{mainbg}{HTML}{2c3e50}
+
+\setbeamercolor{background canvas}{bg=mainbg}
+
+% Logic to calculate luminance and set text color automatically
+\makeatletter
+\newcommand{\AutoSetContrast}{
+  \extractcolorspec{mainbg}{\mainbgspec}
+  \expandafter\convertcolorspec\mainbgspec{rgb}\mainbgrgb
+  \def\calculatebrightness##1,##2,##3;{
+    \pgfmathparse{0.2126*##1 + 0.7152*##2 + 0.0722*##3}
+  }
+  \expandafter\calculatebrightness\mainbgrgb;
+  \pgfmathparse{\pgfmathresult > 0.5 ? 1 : 0}
+  \ifnum\pgfmathresult=1
+    \definecolor{maintext}{HTML}{222222}
+    \definecolor{dimtext}{HTML}{555555}
+  \else
+    \definecolor{maintext}{HTML}{FFFFFF}
+    \definecolor{dimtext}{HTML}{CCCCCC}
+  \fi
+}
+\makeatother
+
+\AutoSetContrast
+
+\setbeamercolor{normal text}{fg=maintext}
+\setbeamercolor{frametitle}{fg=maintext}
+\setbeamercolor{title}{fg=maintext}
+\setbeamercolor{structure}{fg=maintext} 
+
+% -------------------------------------------------------------------------
+% 4. FOOTER CUSTOMIZATION
+% -------------------------------------------------------------------------
+\setbeamercolor{footline}{fg=dimtext}
+\setbeamerfont{footline}{size=\tiny}
+
+\newtoggle{hidesection}
+\togglefalse{hidesection}
+
+\setbeamertemplate{footline}{
+  \begin{beamercolorbox}[wd=\paperwidth, ht=2.5ex, dp=1.125ex, leftskip=.3cm, rightskip=.3cm]{footline}
+    \iftoggle{hidesection}{}{
+      \insertsectionhead
+    }
+    \hfill
+    \insertframenumber
+  \end{beamercolorbox}
+}
+\setbeamertemplate{navigation symbols}{}
+
+% -------------------------------------------------------------------------
+% 5. CUSTOM COMMANDS & ENVIRONMENTS (FIXED FOR STABILITY)
+% -------------------------------------------------------------------------
+\NewDocumentCommand{\navbutton}{ O{} O{fill=gray} m }{
+  \hyperlink{#1}{
+    \tikz[baseline=(node.base)]{
+      \node(node)[
+        anchor=base,
+        rounded corners=3pt,
+        inner sep=5pt,
+        text=white,
+        font=\small\bfseries,
+        #2
+      ]{#3};
+    }
+  }
+}
+
+\newenvironment{layout-math}{
+  \vspace*{\fill}
+  \centering
+  \begin{minipage}{\linewidth}
+  \centering
+}{
+  \end{minipage}
+  \vspace*{\fill}
+}
+
+% SAFE Layout for Tables (Removed risky \makebox)
+\newenvironment{layout-table}{
+  \vspace*{\fill}
+  \begin{center}
+}{
+  \end{center}
+  \vspace*{\fill}
+}
+
+% SAFE Layout for Full Figures (Uses LRBOX to capture content first)
+\newsavebox{\fullfigbox}
+\newenvironment{layout-full-figure}{
+  \begin{lrbox}{\fullfigbox}
+    \begin{minipage}{\paperwidth}
+      \centering
+}{
+    \end{minipage}
+  \end{lrbox}
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=center, inner sep=0pt] at (current page.center) {
+      \usebox{\fullfigbox}
+    };
+  \end{tikzpicture}
+}
+
+\newcommand{\hidefootersection}{\global\toggletrue{hidesection}}
+\newcommand{\showfootersection}{\global\togglefalse{hidesection}}
+
+% -------------------------------------------------------------------------
+% 6. DOCUMENT BODY
+% -------------------------------------------------------------------------
+\title{Academic Template: Feature \& Layout Showcase}
+\author{Kaleb K.}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\begin{frame}[fragile]{1. Standard Content Layout}
+\phantomsection\label{standard-content-layout}
+This is the \textbf{Default Layout} for general content.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Typography}: Clean sans-serif font (Source Sans Pro).
+\item
+  \textbf{Contrast}: Text color auto-adapts to your
+  \texttt{theme-bg-color}.
+\item
+  \textbf{Aspect Ratio}: 16:9 Widescreen standard.
+\end{itemize}
+
+\begin{block}{Sub-header Example}
+\phantomsection\label{sub-header-example}
+You can use standard Markdown sub-headers to organize text.
+
+\begin{quote}
+\textbf{Blockquotes} look crisp and professional in this theme.
+\end{quote}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{2. Callout Boxes (Styled)}
+\phantomsection\label{callout-boxes-styled}
+We manually enabled \texttt{tcolorbox} support to make these work.
+
+\begin{tcolorbox}[enhanced jigsaw, titlerule=0mm, leftrule=.75mm, breakable, colframe=quarto-callout-note-color-frame, left=2mm, opacitybacktitle=0.6, colbacktitle=quarto-callout-note-color!10!white, opacityback=0, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Note}, coltitle=black, colback=white, toptitle=1mm, arc=.35mm, bottomrule=.15mm, toprule=.15mm, rightrule=.15mm, bottomtitle=1mm]
+
+\textbf{Note Box:} Use this for neutral information or side notes.
+
+\end{tcolorbox}
+
+\begin{tcolorbox}[enhanced jigsaw, titlerule=0mm, leftrule=.75mm, breakable, colframe=quarto-callout-tip-color-frame, left=2mm, opacitybacktitle=0.6, colbacktitle=quarto-callout-tip-color!10!white, opacityback=0, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Tip}, coltitle=black, colback=white, toptitle=1mm, arc=.35mm, bottomrule=.15mm, toprule=.15mm, rightrule=.15mm, bottomtitle=1mm]
+
+\textbf{Tip Box:} Perfect for highlighting best practices or ``pro
+tips.''
+
+\end{tcolorbox}
+
+\begin{tcolorbox}[enhanced jigsaw, titlerule=0mm, leftrule=.75mm, breakable, colframe=quarto-callout-warning-color-frame, left=2mm, opacitybacktitle=0.6, colbacktitle=quarto-callout-warning-color!10!white, opacityback=0, title=\textcolor{quarto-callout-warning-color}{\faExclamationTriangle}\hspace{0.5em}{Warning}, coltitle=black, colback=white, toptitle=1mm, arc=.35mm, bottomrule=.15mm, toprule=.15mm, rightrule=.15mm, bottomtitle=1mm]
+
+\textbf{Warning Box:} Use for potential pitfalls or data limitations.
+
+\end{tcolorbox}
+
+\begin{tcolorbox}[enhanced jigsaw, titlerule=0mm, leftrule=.75mm, breakable, colframe=quarto-callout-important-color-frame, left=2mm, opacitybacktitle=0.6, colbacktitle=quarto-callout-important-color!10!white, opacityback=0, title=\textcolor{quarto-callout-important-color}{\faExclamation}\hspace{0.5em}{Important}, coltitle=black, colback=white, toptitle=1mm, arc=.35mm, bottomrule=.15mm, toprule=.15mm, rightrule=.15mm, bottomtitle=1mm]
+
+\textbf{Important Box:} Critical takeaways or ``bottom line''
+statements.
+
+\end{tcolorbox}
+\end{frame}
+
+\begin{frame}[fragile]{3. Math Layout (Vertical Centering)}
+\phantomsection\label{math-layout-vertical-centering}
+Use the \texttt{layout-math} environment to center complex equations.
+
+\begin{layout-math}
+
+\[
+\text{LogLikelihood}(\theta) = \sum_{i=1}^{N} \ln P(d_i | x_i, \theta)
+\]
+
+\[
+\hat{P}_{it} = \beta_0 + \beta_1 \text{Risk}_{it} + \beta_2 \text{Subsidy}_{it} + \epsilon_{it}
+\]
+
+\emph{Equations serve as the visual focal point of the slide.}
+
+\end{layout-math}
+\end{frame}
+
+\begin{frame}[fragile]{4. Table Layout (Maximized)}
+\phantomsection\label{table-layout-maximized}
+Use the \texttt{layout-table} environment to center tables.
+
+\begin{layout-table}
+
+\begin{longtable}[]{@{}lrrr@{}}
+\caption{Summary Statistics of UST Facilities}\tabularnewline
+\toprule\noalign{}
+Facility Type & Count & Avg Cost & Leak Prob \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Facility Type & Count & Avg Cost & Leak Prob \\
+\midrule\noalign{}
+\endhead
+Commercial & 1,240 & \$45,000 & 12.5\% \\
+Industrial & 850 & \$120,000 & 28.0\% \\
+Municipal & 300 & \$32,000 & 5.2\% \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\end{layout-table}
+\end{frame}
+
+\begin{frame}[fragile]{5. Full-Screen Figure (With Footer)}
+\phantomsection\label{full-screen-figure-with-footer}
+Use \texttt{layout-full-figure} for edge-to-edge images.
+
+\begin{layout-full-figure}
+
+\includegraphics[width=1\textwidth,height=\textheight]{example-image.png}
+
+\end{layout-full-figure}
+\end{frame}
+
+\begin{frame}[fragile]{6. Full-Screen Figure (Clean / No Footer Text)}
+\phantomsection\label{full-screen-figure-clean-no-footer-text}
+Use \texttt{\textbackslash{}hidefootersection} to remove the text
+``Result Visualization''.
+
+\hidefootersection
+
+\begin{layout-full-figure}
+
+\includegraphics[width=1\textwidth,height=\textheight]{example-image.png}
+
+\end{layout-full-figure}
+
+\showfootersection
+\end{frame}
+
+\begin{frame}[fragile]{7. Custom Navigation Buttons}
+\phantomsection\label{custom-navigation-buttons}
+\textbf{Syntax:}
+\texttt{\textbackslash{}navbutton{[}label-name{]}{[}color-options{]}\{Button\ Text\}}
+
+\vspace{1cm}
+
+\centering
+
+\navbutton[standard-content-layout][fill=teal]{Go to Start}
+\quad \navbutton[math-layout-vertical-centering][fill=purple]{Review Math}
+
+\vspace{0.5cm}
+
+\navbutton[callout-boxes-styled][fill=orange!80!black]{Check Callouts}
+\end{frame}
+
+\begin{frame}{8. Theme Reference Gallery}
+\phantomsection\label{theme-reference-gallery}
+The following slides demonstrate how to override the global color
+scheme.
+\end{frame}
+
+\begin{frame}[fragile]{}
+\phantomsection\label{section}
+\LightMode
+
+\begin{block}{Reference: Light Mode}
+\phantomsection\label{reference-light-mode}
+This layout forces a \textbf{White Background} and \textbf{Black Text}.
+
+\begin{itemize}
+\tightlist
+\item
+  Safe for printing handouts.
+\item
+  Overrides the global dark theme.
+\item
+  \textbf{Usage:} Put \texttt{\textbackslash{}LightMode} at the top of
+  the slide.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{}
+\phantomsection\label{section-1}
+\BlackMode
+
+\begin{block}{Reference: OLED Black}
+\phantomsection\label{reference-oled-black}
+This layout forces a \textbf{Pure Black Background}.
+
+\begin{itemize}
+\tightlist
+\item
+  High contrast.
+\item
+  Great for OLED screens.
+\item
+  \textbf{Usage:} Put \texttt{\textbackslash{}BlackMode} at the top of
+  the slide.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{}
+\phantomsection\label{section-2}
+\BrandMode
+
+\begin{block}{Reference: Brand Color}
+\phantomsection\label{reference-brand-color}
+This layout uses your brand hex code (e.g., \#7D181E).
+
+\begin{itemize}
+\tightlist
+\item
+  Good for section dividers.
+\item
+  \textbf{Usage:} Put \texttt{\textbackslash{}BrandMode} at the top of
+  the slide.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{}
+\phantomsection\label{section-3}
+\BerkeleyMode
+
+\begin{block}{Reference: Berkeley Matte (Modern)}
+\phantomsection\label{reference-berkeley-matte-modern}
+This layout uses the \textbf{Modern Matte} aesthetic (Softened Dark
+Mode).
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Background}: Matte Blue (\texttt{\#0D2D52}) reduces eye strain
+  compared to the official high-contrast blue.
+\item
+  \textbf{Accent}: Gold is used only for bullets and thin strips.
+\item
+  \textbf{Usage}: \texttt{\textbackslash{}BerkeleyMode} at the start of
+  the slide.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{}
+\phantomsection\label{section-4}
+\BerkeleyLightMode
+
+\begin{block}{Reference: Berkeley Academic (Light)}
+\phantomsection\label{reference-berkeley-academic-light}
+This layout is optimized for \textbf{Data-Heavy Presentations}.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Background}: Pure White (preserves integrity of imported
+  R/Python plots).
+\item
+  \textbf{Header}: Official Blue bar with Gold accent line.
+\item
+  \textbf{Usage}: \texttt{\textbackslash{}BerkeleyLightMode} at the
+  start of the slide.
+\end{itemize}
+
+\begin{tcolorbox}[enhanced jigsaw, titlerule=0mm, leftrule=.75mm, breakable, colframe=quarto-callout-tip-color-frame, left=2mm, opacitybacktitle=0.6, colbacktitle=quarto-callout-tip-color!10!white, opacityback=0, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Tip}, coltitle=black, colback=white, toptitle=1mm, arc=.35mm, bottomrule=.15mm, toprule=.15mm, rightrule=.15mm, bottomtitle=1mm]
+
+\textbf{Plotting Advice:} Use this layout when your slide contains
+complex charts with white backgrounds. It eliminates the ``white box on
+dark slide'' amateur look.
+
+\end{tcolorbox}
+\end{block}
+\end{frame}
+
+\begin{frame}{}
+\phantomsection\label{section-5}
+\BerkeleyMode
+
+\begin{layout-statement}
+
+Results \& Analysis
+
+\end{layout-statement}
+\end{frame}
+
+\begin{frame}[fragile]{}
+\phantomsection\label{section-6}
+\BerkeleyLightMode
+
+\begin{block}{Reference: Dense Data (Regressions)}
+\phantomsection\label{reference-dense-data-regressions}
+Use \texttt{layout-dense} to fit massive tables.
+
+\begin{layout-dense}
+
+\begin{longtable}[]{@{}lccc@{}}
+\caption{\emph{Significance levels: *** p\textless0.01, **
+p\textless0.05, * p\textless0.1}}\tabularnewline
+\toprule\noalign{}
+Variable & Model 1 (OLS) & Model 2 (Fixed Effects) & Model 3 (IV) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Variable & Model 1 (OLS) & Model 2 (Fixed Effects) & Model 3 (IV) \\
+\midrule\noalign{}
+\endhead
+Intercept & 0.45*** & 0.12 & 0.89** \\
+& (0.05) & (0.10) & (0.32) \\
+Treatment & 0.12* & 0.34*** & 0.56*** \\
+& (0.06) & (0.08) & (0.15) \\
+Controls & Yes & Yes & Yes \\
+N & 1,240 & 1,240 & 1,240 \\
+R2 & 0.34 & 0.56 & 0.45 \\
+\bottomrule\noalign{}
+\end{longtable}
+
+\end{layout-dense}
+\end{block}
+\end{frame}
+
+\begin{frame}{}
+\phantomsection\label{section-7}
+\BerkeleyMode
+
+\begin{block}{Reference: Split Slide (Native Columns)}
+\phantomsection\label{reference-split-slide-native-columns}
+Use standard \textbf{Columns} for robust content splitting.
+
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\textbf{Key Takeaways:}
+
+\begin{itemize}
+\tightlist
+\item
+  The map shows clustered USTs.
+\item
+  High density in urban zones.
+\item
+  Correlation with subsidy rates.
+\end{itemize}
+\end{column}
+
+\begin{column}{0.55\textwidth}
+\includegraphics[width=1\textwidth,height=\textheight]{example-image.png}
+\end{column}
+\end{columns}
+\end{block}
+\end{frame}
+
+\end{document}
